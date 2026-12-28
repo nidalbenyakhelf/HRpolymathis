@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ذ<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -57,8 +57,8 @@
         }
 
         .toast {
-            background: #1a1a1a; /* خلفية سوداء داكنة */
-            color: #ffffff;      /* نص أبيض ناصع */
+            background: #1a1a1a;
+            color: #ffffff;
             border-radius: 16px;
             padding: 16px 24px;
             display: flex;
@@ -346,7 +346,7 @@
         </button>
     </div>
 
-    <h1>أنشئ حسابك لدى الموارد البشرية!</h1>
+    <h1>أنشئ حسابك وابدأ الرحلة!</h1>
     <p class="subtitle">سجل بياناتك لتنظيم وسير أفضل لموارد البشرية للنادي</p>
 
     <form id="regForm">
@@ -476,6 +476,7 @@
     import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, serverTimestamp, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+    // إعدادات مشروعك
     const firebaseConfig = {
         apiKey: "AIzaSyBXVUkXEZGwpAodDCqclHXOFO-NMtBvh-g",
         authDomain: "hrpolymathis.firebaseapp.com",
@@ -761,7 +762,7 @@
             if(err.code==='auth/email-already-in-use') msg = "هذا البريد مسجل مسبقاً";
             if(err.code==='auth/weak-password') msg = "كلمة المرور قصيرة جداً (6 أحرف على الأقل)";
             if(err.code==='auth/invalid-email') msg = "البريد الإلكتروني غير صالح";
-            if(err.code==='permission-denied') msg = "لا يوجد صلاحية للتسجيل. يرجىcontact الإدارة";
+            if(err.code==='permission-denied') msg = "لا يوجد صلاحية للتسجيل. يرجى مراجعة القواعد الأمنية";
             
             // ❌ إشعار أسود عند الخطأ
             showToast('error', msg);
