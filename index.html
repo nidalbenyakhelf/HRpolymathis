@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>انضم للنادي | تسجيل جديد</title>
+    
+    <!-- استيراد خط Baloo Bhaijaan 2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #FFFFFF;
+            --text-main: #3C3C3C;
+            --text-muted: #777777;
+            --border-color: #E5E5E5;
+            
+            --primary: #58CC02;
+            --primary-shadow: #46A302;
+            --blue: #1CB0F6;
+            --blue-shadow: #1899D6;
+            --yellow: #FFC800;
+            --yellow-shadow: #CCA000;
+            --red: #FF4B4B;
+            --red-shadow: #EA2B2B;
+            --orange: #FF9600;
+            --orange-shadow: #CC7800;
+        }
+
+        * { 
+            box-sizing: border-box; margin: 0; padding: 0; 
+            font-family: 'Baloo Bhaijaan 2', cursive; -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: var(--bg-color); color: var(--text-main);
+            min-height: 100vh; display: flex; justify-content: center; padding: 20px;
+            flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 540px; position: relative; padding-top: 40px; padding-bottom: 40px; }
+
+        /* ==========================================
+           نظام رسائل التنبيه السوداء (Toast)
+           ========================================== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #1a1a1a; /* خلفية سوداء داكنة */
+            color: #ffffff;      /* نص أبيض ناصع */
+            border-radius: 16px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            min-width: 280px;
+            max-width: 400px;
+            animation: toastSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            pointer-events: auto;
+        }
+
+        .toast.hiding {
+            animation: toastSlideOut 0.3s ease forwards;
+        }
+
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translateY(-30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes toastSlideOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(-30px) scale(0.9); }
+        }
+
+        .toast-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon { background: var(--primary); }
+        .toast.error .toast-icon { background: var(--red); }
+
+        .toast-icon svg {
+            width: 18px; height: 18px; stroke: white; stroke-width: 2.5; fill: none;
+        }
+
+        .toast-text {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* ==========================================
+           باقي التنسيقات الأصلية
+           ========================================== */
+
+        .registrants-counter {
+            position: absolute; top: 0; right: 0;
+            background: #F0FDF4; border: 1.5px solid var(--primary); 
+            border-radius: 50px; padding: 6px 14px;
+            display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 0 var(--primary-shadow); z-index: 10;
+        }
+        .counter-icon { width: 16px; height: 16px; stroke: var(--primary-shadow); stroke-width: 2.5; fill: none; }
+        .counter-text { font-weight: 700; font-size: 0.9rem; color: var(--primary-shadow); white-space: nowrap; }
+
+        .avatar-picker-area { text-align: center; margin-bottom: 25px; }
+        .selected-avatar-wrapper { width: 90px; height: 90px; margin: 0 auto 12px; position: relative; }
+        .selected-avatar { 
+            width: 100%; height: 100%; border-radius: 50%; background: #FFFFFF; 
+            object-fit: cover; border: 2px solid var(--border-color);
+        }
+        .selected-avatar.error {
+            background: #F7F7F7; display: flex; align-items: center; justify-content: center;
+        }
+
+        .change-avatar-btn {
+            background: white; border: 2px solid var(--border-color); border-radius: 50px;
+            padding: 7px 18px; font-weight: 700; font-size: 1rem; cursor: pointer;
+            box-shadow: 0 2px 0 var(--border-color); transition: all 0.1s; color: var(--text-muted);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .change-avatar-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+        .change-avatar-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--border-color); }
+
+        .avatar-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.98); backdrop-filter: blur(8px); z-index: 200;
+            display: none; flex-direction: column; align-items: center; justify-content: center; 
+            padding: 20px; overflow-y: auto;
+        }
+        .avatar-modal.active { display: flex; animation: fadeIn 0.3s ease; }
+        
+        .modal-content-wrapper {
+            width: 100%; max-width: 450px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 25px; color: var(--text-main); text-align: center; }
+        
+        .avatars-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; margin-bottom: 30px;
+        }
+        .avatar-option {
+            width: 100%; aspect-ratio: 1; border-radius: 50%; background: #FFFFFF;
+            border: 3px solid transparent; cursor: pointer; transition: all 0.2s; padding: 4px; object-fit: cover;
+        }
+        .avatar-option:hover { transform: scale(1.08); }
+        .avatar-option.selected {
+            border-color: var(--text-main); box-shadow: 0 4px 0 #000000; transform: translateY(-2px);
+        }
+
+        .close-modal-btn {
+            background: var(--border-color); border: none; border-radius: 50px; padding: 12px 40px;
+            font-weight: 700; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);
+            box-shadow: 0 3px 0 #CCCCCC; transition: all 0.1s; width: 100%; max-width: 200px;
+        }
+        .close-modal-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #CCCCCC; }
+
+        h1 { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 6px; line-height: 1.3; }
+        p.subtitle { text-align: center; color: var(--text-muted); font-size: 1.1rem; margin-bottom: 28px; font-weight: 500; }
+        
+        .input-wrapper { margin-bottom: 16px; }
+        .input-label { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: 6px; color: var(--text-muted); }
+
+        .password-input-container { position: relative; width: 100%; }
+
+        .duo-input {
+            width: 100%; padding: 14px 16px; font-size: 1.1rem; font-weight: 500;
+            border: 2px solid var(--border-color); border-radius: 14px; background: #F7F7F7;
+            color: var(--text-main); outline: none; transition: all 0.2s; box-shadow: 0 2px 0 var(--border-color);
+            -webkit-appearance: none; appearance: none; font-family: 'Baloo Bhaijaan 2', cursive;
+        }
+        .duo-input:focus { background: white; border-color: var(--blue); box-shadow: 0 2px 0 var(--blue-shadow); }
+        .duo-input.has-icon { padding-left: 50px; }
+
+        .toggle-password-btn {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer; padding: 6px;
+            color: var(--text-muted); transition: color 0.2s;
+            display: flex; align-items: center; justify-content: center; z-index: 2;
+        }
+        .toggle-password-btn:hover { color: var(--text-main); }
+        .toggle-password-btn svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+        .password-strength { display: flex; gap: 5px; margin-top: 8px; margin-bottom: 4px; }
+        .strength-bar { height: 5px; flex: 1; border-radius: 3px; background: var(--border-color); transition: all 0.3s ease; }
+        .strength-bar.weak { background: var(--red); }
+        .strength-bar.medium { background: var(--orange); }
+        .strength-bar.strong { background: var(--primary); }
+        
+        .strength-text { font-size: 1rem; font-weight: 600; margin-top: 3px; min-height: 20px; }
+        .strength-text.weak { color: var(--red); }
+        .strength-text.medium { color: var(--orange); }
+        .strength-text.strong { color: var(--primary); }
+
+        .suggest-password-btn {
+            display: inline-flex; align-items: center; gap: 5px; margin-top: 6px;
+            background: transparent; border: 1.5px solid var(--blue); border-radius: 50px;
+            padding: 5px 14px; font-size: 1rem; font-weight: 600; color: var(--blue);
+            cursor: pointer; transition: all 0.1s; box-shadow: 0 2px 0 var(--blue-shadow);
+            font-family: 'Baloo Bhaijaan 2', cursive;
+        }
+        .suggest-password-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+        .suggest-password-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--blue-shadow); }
+
+        .committees-section { margin-top: 24px; }
+        .committees-grid { 
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; align-items: stretch;
+        }
+        
+        .comm-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 10px;
+            border-radius: 14px; border: 2px solid var(--border-color); background: white;
+            font-weight: 600; font-size: 1rem; cursor: pointer; transition: transform 0.1s;
+            box-shadow: 0 3px 0 var(--border-color); user-select: none; -webkit-user-select: none;
+            text-align: center; line-height: 1.3; font-family: 'Baloo Bhaijaan 2', cursive;
+            width: 100%; min-height: 65px; height: 100%; flex-grow: 1;
+            contain: layout style paint; will-change: transform, background-color;
+        }
+        .comm-icon { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .comm-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--border-color); }
+
+        .undecided-wrapper { margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--border-color); }
+        .undecided-checkbox {
+            display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 10px;
+            border-radius: 12px; transition: background 0.2s;
+        }
+        .undecided-checkbox:hover { background: #FAFAFA; }
+        .custom-checkbox {
+            width: 22px; height: 22px; border: 2px solid var(--border-color); border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+            transition: all 0.2s; background: white; box-shadow: 0 2px 0 var(--border-color);
+        }
+        .undecided-checkbox input { display: none; }
+        .undecided-checkbox input:checked + .custom-checkbox {
+            background: var(--red); border-color: var(--red-shadow); box-shadow: 0 2px 0 var(--red-shadow);
+        }
+        .undecided-checkbox input:checked + .custom-checkbox svg { display: block; }
+        .custom-checkbox svg { display: none; width: 12px; height: 12px; stroke: white; stroke-width: 3; }
+        .undecided-text { font-weight: 600; font-size: 1.1rem; color: var(--text-main); line-height: 1.5; }
+        
+        .undecided-warning {
+            margin-top: 10px; padding: 12px 14px; background: #FFF4F4; border: 1px solid #FFD7D7;
+            border-radius: 10px; font-size: 1rem; color: var(--red); line-height: 1.6; display: none; animation: fadeIn 0.3s ease;
+        }
+        .undecided-checkbox input:checked ~ .undecided-warning { display: block; }
+
+        .bottom-notice {
+            margin-top: 20px; margin-bottom: 16px;
+            background: #FFF9E6; border: 1.5px solid var(--yellow); border-radius: 14px;
+            padding: 14px; display: flex; align-items: flex-start; gap: 10px;
+            box-shadow: 0 2px 0 var(--yellow-shadow);
+        }
+        .notice-icon { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; stroke: var(--yellow-shadow); stroke-width: 2; fill: none; }
+        .bottom-notice p { color: #5C4B00; font-size: 1rem; line-height: 1.5; font-weight: 500; }
+        .bottom-notice strong { color: #3C3C3C; font-weight: 700; }
+
+        .submit-btn {
+            width: 100%; padding: 16px; background: var(--primary); color: white; border: none;
+            border-radius: 14px; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 4px 0 var(--primary-shadow); transition: all 0.1s; letter-spacing: 0.5px;
+            font-family: 'Baloo Bhaijaan 2', cursive;
+        }
+        .submit-btn:hover { filter: brightness(1.05); }
+        .submit-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--primary-shadow); }
+        .submit-btn:disabled { background: #E5E5E5; box-shadow: 0 4px 0 #CCCCCC; color: #AAAAAA; cursor: not-allowed; transform: none; }
+        .error-msg { color: var(--red); font-weight: 600; text-align: center; margin-top: 12px; display: none; font-size: 1.1rem; }
+
+        .page-footer {
+            margin-top: 40px; text-align: center; font-size: 0.75rem; color: #999; font-weight: 500; opacity: 0.8;
+        }
+
+        .success-screen {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--primary); z-index: 100;
+            display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; color: white;
+        }
+        .success-screen.active { display: flex; animation: slideUpFull 0.5s ease; }
+        .success-icon {
+            width: 100px; height: 100px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 25px;
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .success-icon svg { width: 50px; height: 50px; stroke: var(--primary); stroke-width: 4; }
+        .success-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+        .success-desc { font-size: 1.3rem; opacity: 0.9; line-height: 1.6; max-width: 350px; }
+
+        @keyframes slideUpFull { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (min-width: 768px) {
+            body { padding: 40px 20px; }
+            .container { max-width: 560px; padding-top: 50px; }
+            h1 { font-size: 2.2rem; }
+            .avatars-grid { gap: 20px; }
+            .committees-grid { gap: 14px; }
+            .comm-btn { padding: 18px 12px; font-size: 1.05rem; min-height: 70px; }
+        }
+
+        @media (max-width: 380px) {
+            body { padding: 15px 12px; }
+            .container { padding-top: 35px; }
+            h1 { font-size: 1.6rem; }
+            .duo-input { padding: 12px 14px; font-size: 1rem; }
+            .comm-btn { padding: 14px 8px; font-size: 0.9rem; min-height: 60px; }
+            .selected-avatar-wrapper { width: 80px; height: 80px; }
+            .avatars-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .toast { min-width: 240px; max-width: 300px; padding: 14px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- حاوية رسائل التنبيه السوداء -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container">
+    <!-- عداد المسجلين في الزاوية اليمنى -->
+    <div class="registrants-counter">
+        <svg class="counter-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="counter-text" id="registrantsCount">...</span>
+    </div>
+
+    <div class="avatar-picker-area">
+        <div class="selected-avatar-wrapper">
+            <img src="" alt="Selected Avatar" class="selected-avatar" id="selectedAvatar">
+        </div>
+        <button type="button" class="change-avatar-btn" id="openAvatarModal">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            تغيير الشخصية
+        </button>
+    </div>
+
+    <h1>أنشئ حسابك وابدأ الرحلة!</h1>
+    <p class="subtitle">سجل بياناتك لتنظيم وسير أفضل لموارد البشرية للنادي</p>
+
+    <form id="regForm">
+        <div class="input-wrapper">
+            <label class="input-label">الاسم الكامل</label>
+            <input type="text" id="fullName" class="duo-input" placeholder="كيف نناديك؟" required autocomplete="name">
+        </div>
+        <div class="input-wrapper">
+            <label class="input-label">التخصص</label>
+            <input type="text" id="specialty" class="duo-input" placeholder="ماذا تدرس؟" required>
+        </div>
+        <div class="input-wrapper">
+            <label class="input-label">البريد الإلكتروني</label>
+            <input type="email" id="email" class="duo-input" placeholder="ahmed@gmail.com" required autocomplete="email">
+        </div>
+        <div class="input-wrapper">
+            <label class="input-label">رابط حساب فيسبوك</label>
+            <input type="url" id="facebook" class="duo-input" placeholder="https://facebook.com/username" required>
+        </div>
+        
+        <div class="input-wrapper">
+            <label class="input-label">كلمة المرور</label>
+            <div class="password-input-container">
+                <input type="password" id="password" class="duo-input has-icon" placeholder="6 أحرف على الأقل" required minlength="6" autocomplete="new-password">
+                <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="إظهار كلمة المرور">
+                    <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg id="eyeOffIcon" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+            </div>
+            <div class="password-strength" id="strengthBars">
+                <div class="strength-bar" id="bar1"></div>
+                <div class="strength-bar" id="bar2"></div>
+                <div class="strength-bar" id="bar3"></div>
+                <div class="strength-bar" id="bar4"></div>
+            </div>
+            <div class="strength-text" id="strengthText"></div>
+            <button type="button" class="suggest-password-btn" id="suggestPasswordBtn">
+                <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                اقتراح كلمة مرور قوية
+            </button>
+        </div>
+
+        <div class="committees-section">
+            <label class="input-label">اختر اللجان التي تهمك</label>
+            <div class="committees-grid">
+                <div class="comm-btn" data-id="1" data-color="#FF9600" data-shadow="#CC7800">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    التنظيم والفعاليات
+                </div>
+                <div class="comm-btn" data-id="2" data-color="#CE82FF" data-shadow="#A568CC">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    اللوجستيك والتجهيزات
+                </div>
+                <div class="comm-btn" data-id="3" data-color="#1CB0F6" data-shadow="#1899D6">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    الإعلام والتسويق
+                </div>
+                <div class="comm-btn" data-id="4" data-color="#2B70C9" data-shadow="#1E5AA0">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    العلاقات الخارجية
+                </div>
+                <div class="comm-btn" data-id="5" data-color="#FFC800" data-shadow="#CCA000">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    الأنشطة والمشاريع
+                </div>
+                <div class="comm-btn" data-id="6" data-color="#00D2A0" data-shadow="#00A880">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    التطوير الرقمي
+                </div>
+                <div class="comm-btn" data-id="7" data-color="#FF7EB9" data-shadow="#CC6494">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    الموارد البشرية
+                </div>
+                <div class="comm-btn" data-id="8" data-color="#FF4B4B" data-shadow="#EA2B2B">
+                    <svg class="comm-icon" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    التدريب والكفاءات
+                </div>
+            </div>
+
+            <div class="undecided-wrapper">
+                <label class="undecided-checkbox">
+                    <input type="checkbox" id="undecidedCheck">
+                    <div class="custom-checkbox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <span class="undecided-text">لست منتمياً لأي لجنة حالياً</span>
+                </label>
+                <div class="undecided-warning">
+                    سيتم تسجيلك كعضو عام بدون لجنة. يمكنك الانضمام لاحقاً عبر التواصل مع الإدارة.
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-notice">
+            <svg class="notice-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <p><strong>تذكير:</strong> التسجيل لمرة واحدة فقط ولا يمكن تعديل البيانات. يُنصح باستخدام بريدك وحساب فيسبوك المستعمل يومياً.</p>
+        </div>
+
+        <div class="error-msg" id="commError">يجب اختيار لجنة أو تفعيل خيار "لست منتمياً"</div>
+        <button type="submit" class="submit-btn" id="submitBtn">ابدأ الآن</button>
+    </form>
+
+    <div class="page-footer">صنع بواسطة لجنة الحلول الرقمية والموارد البشرية</div>
+</div>
+
+<!-- نافذة اختيار الشخصية -->
+<div class="avatar-modal" id="avatarModal">
+    <div class="modal-content-wrapper">
+        <div class="modal-title">اختر شخصيتك المفضلة</div>
+        <div class="avatars-grid" id="avatarsGrid"></div>
+        <button type="button" class="close-modal-btn" id="closeAvatarModal">تأكيد الاختيار</button>
+    </div>
+</div>
+
+<!-- شاشة النجاح -->
+<div class="success-screen" id="successScreen">
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+    <div class="success-title">أحسنت!</div>
+    <div class="success-desc">تم تسجيلك بنجاح.<br>سيتم تفعيل عضويتك قريباً.</div>
+</div>
+
+<script type="module">
+    // ✅ روابط Firebase المحدثة للإصدار 11.0.2
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, serverTimestamp, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBXVUkXEZGwpAodDCqclHXOFO-NMtBvh-g",
+        authDomain: "hrpolymathis.firebaseapp.com",
+        projectId: "hrpolymathis",
+        storageBucket: "hrpolymathis.firebasestorage.app",
+        messagingSenderId: "1096045219496",
+        appId: "1:1096045219496:web:a738ca08c125c4a53ebc9d"
+    };
+
+    // تهيئة Firebase مع معالجة الأخطاء
+    let app, auth, db;
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+    } catch (error) {
+        console.error("خطأ في تهيئة Firebase:", error);
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').textContent = 'خطأ في الاتصال';
+    }
+
+    // ============================================================
+    // 🔔 نظام الرسائل السوداء (يظهر فقط عند التسجيل)
+    // ============================================================
+    const toastContainer = document.getElementById('toastContainer');
+
+    function showToast(type, message) {
+        const iconSvg = type === 'success' 
+            ? '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+            : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <div class="toast-icon">${iconSvg}</div>
+            <div class="toast-text">${message}</div>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // اختفاء تلقائي بعد 3 ثوانٍ
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 3000);
+    }
+
+    // ============================================================
+    // 📌 بيانات اللجان المركزية
+    // ============================================================
+    const COMMITTEES_DATA = [
+        { id: 1, name: "التنظيم والفعاليات", colorCode: "#FF9600", shadowCode: "#CC7800" },
+        { id: 2, name: "اللوجستيك والتجهيزات", colorCode: "#CE82FF", shadowCode: "#A568CC" },
+        { id: 3, name: "الإعلام والتسويق", colorCode: "#1CB0F6", shadowCode: "#1899D6" },
+        { id: 4, name: "العلاقات الخارجية", colorCode: "#2B70C9", shadowCode: "#1E5AA0" },
+        { id: 5, name: "الأنشطة والمشاريع", colorCode: "#FFC800", shadowCode: "#CCA000" },
+        { id: 6, name: "التطوير الرقمي", colorCode: "#00D2A0", shadowCode: "#00A880" },
+        { id: 7, name: "الموارد البشرية", colorCode: "#FF7EB9", shadowCode: "#CC6494" },
+        { id: 8, name: "التدريب والكفاءات", colorCode: "#FF4B4B", shadowCode: "#EA2B2B" }
+    ];
+
+    function getCommitteeById(id) { return COMMITTEES_DATA.find(c => c.id === parseInt(id)); }
+
+    const avatarSeeds = ['Diana','Cora','Eli','Boris','Alma','Ronan','Ilaria','Zog','Mina','Rex','Luna','Koda','Cosmo','Nova','Bloop'];
+    let selectedSeed = avatarSeeds[0];
+
+    const selectedAvatar = document.getElementById('selectedAvatar');
+    const openAvatarModal = document.getElementById('openAvatarModal');
+    const closeAvatarModal = document.getElementById('closeAvatarModal');
+    const avatarModalEl = document.getElementById('avatarModal');
+    const avatarsGrid = document.getElementById('avatarsGrid');
+    const form = document.getElementById('regForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const commError = document.getElementById('commError');
+    const successScreen = document.getElementById('successScreen');
+    const undecidedCheck = document.getElementById('undecidedCheck');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const eyeOffIcon = document.getElementById('eyeOffIcon');
+    const strengthBars = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3'), document.getElementById('bar4')];
+    const strengthText = document.getElementById('strengthText');
+    const suggestPasswordBtn = document.getElementById('suggestPasswordBtn');
+    const registrantsCount = document.getElementById('registrantsCount');
+
+    // إدارة اللجان
+    const committeeButtons = document.querySelectorAll('.comm-btn');
+    const selectedCommittees = new Set();
+
+    committeeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const color = btn.dataset.color;
+            const shadow = btn.dataset.shadow;
+            if (selectedCommittees.has(id)) {
+                selectedCommittees.delete(id);
+                btn.style.background = 'white';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+                btn.style.boxShadow = '';
+            } else {
+                selectedCommittees.add(id);
+                btn.style.background = color;
+                btn.style.color = 'white';
+                btn.style.borderColor = shadow;
+                btn.style.boxShadow = `0 3px 0 ${shadow}`;
+            }
+        });
+    });
+
+    undecidedCheck.addEventListener('change', (e) => {
+        committeeButtons.forEach(btn => {
+            if (e.target.checked) {
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0.5';
+                btn.style.background = 'white';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+                btn.style.boxShadow = '';
+                selectedCommittees.clear();
+            } else {
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+            }
+        });
+    });
+
+    async function fetchRegistrantsCount() {
+        try {
+            const snapshot = await getDocs(collection(db, "members"));
+            const count = snapshot.size;
+            localStorage.setItem('registrantsCount', count.toString());
+            localStorage.setItem('registrantsLastUpdate', Date.now().toString());
+            updateCounterDisplay(count);
+        } catch (error) {
+            console.error("خطأ في جلب العدد:", error);
+            const cached = localStorage.getItem('registrantsCount');
+            if (cached) updateCounterDisplay(parseInt(cached));
+            else registrantsCount.textContent = "-";
+        }
+    }
+
+    function updateCounterDisplay(count) {
+        registrantsCount.textContent = new Intl.NumberFormat('ar-SA').format(count);
+    }
+
+    function initCounter() {
+        const cached = localStorage.getItem('registrantsCount');
+        if (cached) updateCounterDisplay(parseInt(cached));
+        fetchRegistrantsCount();
+    }
+    initCounter();
+
+    togglePasswordBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        eyeIcon.style.display = isPassword ? 'none' : 'block';
+        eyeOffIcon.style.display = isPassword ? 'block' : 'none';
+    });
+
+    function checkPasswordStrength(pw) {
+        let s = 0;
+        if (pw.length >= 6) s++;
+        if (pw.length >= 10) s++;
+        if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+        if (/[0-9]/.test(pw)) s++;
+        if (/[^A-Za-z0-9]/.test(pw)) s++;
+        if (s <= 1) return 1; if (s <= 2) return 2; if (s <= 3) return 3; return 4;
+    }
+
+    function updateStrengthUI(level) {
+        const labels = ['', 'ضعيفة', 'متوسطة', 'جيدة', 'قوية جداً'];
+        const cls = ['', 'weak', 'medium', 'strong', 'strong'];
+        strengthBars.forEach((b, i) => { b.className = 'strength-bar'; if (i < level) b.classList.add(cls[level]); });
+        strengthText.textContent = level > 0 ? labels[level] : '';
+        strengthText.className = 'strength-text ' + (cls[level] || '');
+    }
+
+    passwordInput.addEventListener('input', (e) => updateStrengthUI(checkPasswordStrength(e.target.value)));
+
+    function generateStrongPassword() {
+        const u='ABCDEFGHIJKLMNOPQRSTUVWXYZ', l='abcdefghijklmnopqrstuvwxyz', d='0123456789', s='!@#$%^&*()_+-=', a=u+l+d+s;
+        let p = u[Math.floor(Math.random()*u.length)] + l[Math.floor(Math.random()*l.length)] + d[Math.floor(Math.random()*d.length)] + s[Math.floor(Math.random()*s.length)];
+        for(let i=4;i<14;i++) p += a[Math.floor(Math.random()*a.length)];
+        return p.split('').sort(()=>Math.random()-0.5).join('');
+    }
+
+    suggestPasswordBtn.addEventListener('click', () => {
+        passwordInput.value = generateStrongPassword();
+        passwordInput.type = 'text';
+        eyeIcon.style.display = 'none';
+        eyeOffIcon.style.display = 'block';
+        updateStrengthUI(4);
+        setTimeout(() => { passwordInput.type = 'password'; eyeIcon.style.display = 'block'; eyeOffIcon.style.display = 'none'; }, 2500);
+        const origBg = suggestPasswordBtn.style.background;
+        suggestPasswordBtn.style.background = '#58CC02';
+        suggestPasswordBtn.style.color = 'white';
+        setTimeout(() => { suggestPasswordBtn.style.background = origBg; suggestPasswordBtn.style.color = ''; }, 300);
+    });
+
+    function updateSelectedAvatar() {
+        selectedAvatar.classList.remove('error');
+        selectedAvatar.src = `https://api.dicebear.com/11.x/marbles/svg?seed=${selectedSeed}&backgroundColor=ffffff`;
+    }
+    selectedAvatar.addEventListener('error', () => selectedAvatar.classList.add('error'));
+
+    function buildAvatarsGrid() {
+        avatarsGrid.innerHTML = avatarSeeds.map(seed => 
+            `<img src="https://api.dicebear.com/11.x/marbles/svg?seed=${seed}&backgroundColor=ffffff" alt="${seed}" class="avatar-option ${seed===selectedSeed?'selected':''}" data-seed="${seed}">`
+        ).join('');
+        avatarsGrid.querySelectorAll('.avatar-option').forEach(img => {
+            img.addEventListener('click', () => {
+                avatarsGrid.querySelectorAll('.avatar-option').forEach(i=>i.classList.remove('selected'));
+                img.classList.add('selected');
+                selectedSeed = img.dataset.seed;
+                updateSelectedAvatar();
+            });
+        });
+    }
+
+    openAvatarModal.addEventListener('click', () => { buildAvatarsGrid(); avatarModalEl.classList.add('active'); });
+    closeAvatarModal.addEventListener('click', () => avatarModalEl.classList.remove('active'));
+    updateSelectedAvatar();
+
+    // ====== إرسال النموذج مع الإشعارات السوداء ======
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        commError.style.display = 'none';
+        
+        // التحقق من تهيئة Firebase
+        if (!auth || !db) {
+            showToast('error', 'خطأ في الاتصال بالخادم. يرجى المحاولة لاحقاً.');
+            return;
+        }
+        
+        const isUndecided = undecidedCheck.checked;
+        const committeesArray = Array.from(selectedCommittees).map(id => parseInt(id));
+        
+        if (!isUndecided && committeesArray.length === 0) { 
+            commError.style.display = 'block'; 
+            showToast('error', 'يجب اختيار لجنة واحدة على الأقل أو تفعيل خيار "لست منتمياً"');
+            return; 
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري التسجيل...';
+
+        try {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const facebook = document.getElementById('facebook').value;
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            
+            const committeesWithColors = committeesArray.map(id => {
+                const comm = getCommitteeById(id);
+                return { id: comm.id, name: comm.name, colorCode: comm.colorCode };
+            });
+
+            await setDoc(doc(db,"members",cred.user.uid), {
+                name: document.getElementById('fullName').value,
+                specialty: document.getElementById('specialty').value,
+                email, facebook,
+                committees: isUndecided ? [] : committeesArray,
+                committeesDetails: isUndecided ? [] : committeesWithColors,
+                isUndecided, scores:{attendance:0,tasks:0,initiative:0},
+                status:"pending", avatarSeed:selectedSeed, createdAt:serverTimestamp()
+            });
+            
+            const cur = parseInt(localStorage.getItem('registrantsCount')||'0');
+            localStorage.setItem('registrantsCount',(cur+1).toString());
+            updateCounterDisplay(cur+1);
+            successScreen.classList.add('active');
+            document.body.style.overflow='hidden';
+            
+            // ✅ إشعار أسود عند النجاح
+            showToast('success', `تم التسجيل بنجاح! مرحباً ${document.getElementById('fullName').value} 🎉`);
+
+        } catch(err) {
+            console.error("خطأ التسجيل:", err);
+            let msg = "حدث خطأ غير متوقع";
+            if(err.code==='auth/email-already-in-use') msg = "هذا البريد مسجل مسبقاً";
+            if(err.code==='auth/weak-password') msg = "كلمة المرور قصيرة جداً (6 أحرف على الأقل)";
+            if(err.code==='auth/invalid-email') msg = "البريد الإلكتروني غير صالح";
+            if(err.code==='permission-denied') msg = "لا يوجد صلاحية للتسجيل. يرجىcontact الإدارة";
+            
+            // ❌ إشعار أسود عند الخطأ
+            showToast('error', msg);
+            submitBtn.disabled=false; submitBtn.textContent='ابدأ الآن';
+        }
+    });
+</script>
+
+</body>
+</html>
